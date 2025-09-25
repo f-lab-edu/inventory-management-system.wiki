@@ -299,3 +299,55 @@ docker run \
 - `/var/lib/mysql`은 MySQL 이미지를 사용하는 컨테이너 내부의 MySQL 데이터를 저장하는 경로다.
 - 이 경로를 호스트의 디렉토리인 `/Users/sy/Documents/Develop/study/mysql`과 연결하는 것이다.
 - 이로 인해 DB 데이터가 호스트 경로에 그대로 저장되고, 컨테이너를 지워도 데이터를 호스트에 남아있기 때문에 새로 컨테이너를 만들고 실행해도 그대로 복구가 가능하다.
+
+---
+## Dokerfile
+
+- Docker 이미지는 Dockerhub에서 다운받아서 사용한다.
+- Dockerhub에 있는 이미지들고 누군가가 만들어서 Dockerhub에 올려둔 것이다.
+- 이 이미지를 만들 때 쓰는 게 바로 **Dockerfile**이다.
+- 이 파일에 작성되는 라인들이 Dockerfile 이미지의 레이어가 되고 이 레이어들이 쌓여서 최종 이미지가 되는 것이다.
+
+### FROM
+
+- 베이스 이미지를 지정하는 명령
+- Dockerfile의 첫 줄에 작성
+- 빌드와 런타임 환경을 결정한다.
+
+```docker
+FROM {이미지명}:{태그명}
+```
+- FROM은 태그명 적는 것을 추천한다. 안 적으면 자동 업데이트가 되는데 캐시가 깨지기도 하고, 버전 고정을 해서 다른 사람들이랑 버전 관리를 원활하게 하는 게 더 나은 선택이다.
+
+### COPY
+- 호스트 컴퓨터에 있는 파일을 복사해서 컨테이너 내부로 복사하는 명령
+
+```docker
+COPY {호스트 컴퓨터에 있는 복사할 파일 경로} {컨테이너에서 파일이 복사될 경로}
+
+# 상대 경로
+COPY app.txt /app.txt
+```
+
+- COPY할 때 폴더 자체를 복사하고 싶을 때
+```docker
+# 호스트 PC의 src 폴더에는 file1.txt, file2.txt가 있다.
+
+COPY src/ /app/  # 결과: /app/file1.txt /app/file2.txt
+COPY src /app/   # 결과: /app/src/file1, file2.txt
+COPY src /app/myfolder # 결과: /app/myfolder/file1, file2
+
+```
+- 위처럼 커맨드를 작성한다면 `/app/` 폴더
+
+---
+## Docker Compose
+
+- 여러 Docker 컨테이너들을 하나의 서비스로 구성해서 하나의 묶음으로 관리할 수 있도록 도와주는 툴
+- 실무를 생각해보면 MySQL도 띄워야 하고, Spring boot도 띄워야 하고 이 뿐만 아니라 많은 컨테이너가 필요하다.
+- 이때 여러 컨테이너를 하나의 환경에서 실행하고 관리 가능하다면 훨씬 간단하게 컨테이너 관리를 할 수 있을 것이다.
+- 또한 복잡한 명령어를 간소화해준다. MySQL 이미지를 실행시킬 때의 명령어를 생각해보자.
+```bash
+docker run -e MYSQL_ROOT_PASSWORD=pw123 -d -p 3306:3306 -v D:\docker-mysql\mysql_data:/var/lib/mysql mysql
+```
+- 위 명령어를 `Docker Compose`를 사용한다면 `docker compose up` 명령어로 간소화시킬 수 있다.
