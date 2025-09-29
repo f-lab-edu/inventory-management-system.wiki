@@ -330,15 +330,53 @@ COPY app.txt /app.txt
 ```
 
 - COPY할 때 폴더 자체를 복사하고 싶을 때
-```docker
+```dockerfile
 # 호스트 PC의 src 폴더에는 file1.txt, file2.txt가 있다.
 
 COPY src/ /app/  # 결과: /app/file1.txt /app/file2.txt
 COPY src /app/   # 결과: /app/src/file1, file2.txt
 COPY src /app/myfolder # 결과: /app/myfolder/file1, file2
-
 ```
-- 위처럼 커맨드를 작성한다면 `/app/` 폴더
+
+### ENTRYPOINT
+- 컨테이너 실행 시점에 실행되는 명령어
+- 컨테이너가 생성되고 최초로 실행할 때 수행되는 명령어
+- 즉 컨테이너가 켜지고 최초로 실행시키고 싶은 명령어를 적으면 됨
+
+```dockerfile
+ENTRYPOINT [명령문...] # 진짜 형태가 이렇게 생겼음
+
+ENTRYPOINT ["java", "-jar", "/app.jar"]
+```
+
+### RUN
+- 이미지 빌드 시점에 실행되는 명령어
+- 컨테이너를 실행하기 전에 이미지 안에 필요한 상태를 만들어 두는 것이 목적
+- 예를 들면 패키지 설치, 디렉토리 생성, 환경설정 파일 복사 후 수정 같은 작업들
+
+```dockerfile
+RUN [명령문...]
+
+RUN chmod +x gradlew
+```
+
+### WORKDIR
+- Dockerfile에서 작업 디렉토리를 지정하는 명령어
+- 이후 나오는 `RUN`, `ENTRYPOINT`, `COPY`, `ADD` 같은 명령들은 모두 WORKDIR의 디렉토리를 기준으로 실행됨
+- 매번 `RUN cd /app` 같은 명령으로 작업 위치를 지정할 필요가 없다.
+- 만약 `/app` 디렉토리가 없다면 자동으로 만들어진다.
+
+```dockerfile
+WORKDIR /app # 하위 명령문들은 app 디렉토리 내부에서 실행됨
+```
+
+### EXPOSE
+- 컨테이너 내부에서 어떤 포트에 어떤 프로그램이 실행되고 있는지를 문서화하는 역할
+```dockerfile
+EXPOSE [포트 번호]
+
+EXPOSE 3000
+```
 
 ---
 ## Docker Compose
@@ -351,3 +389,13 @@ COPY src /app/myfolder # 결과: /app/myfolder/file1, file2
 docker run -e MYSQL_ROOT_PASSWORD=pw123 -d -p 3306:3306 -v D:\docker-mysql\mysql_data:/var/lib/mysql mysql
 ```
 - 위 명령어를 `Docker Compose`를 사용한다면 `docker compose up` 명령어로 간소화시킬 수 있다.
+
+```yml
+services: # 여러 컨테이너를 정의하는 블럭의 시작  
+  my-web-server: # 서비스의 이름 (원하는 이름으로 저장할 수 있음)  
+    container_name: web-server # 실제 컨테이너의 이름 지정 (없으면 자동으로 생성)  
+    image: nginx # 사용할 이미지 (태그가 없다면 latest)    ports:  
+      - 80:80 # 호스트의 80 포트 : 컨테이너의 80 포트로 연결 (포트 포워딩)
+```
+- 작성한 yml 파일이 있는 곳에서 `docker compose up` 명령어를 치면 작성한 compose 파일의 내용을 실행한다.
+- 종료하려면 `docker compose down`으로 컨테이너를 종료시키면 된다.
